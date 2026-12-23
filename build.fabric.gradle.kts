@@ -35,6 +35,19 @@ base.archivesName = property("mod.id") as String
 //    accessWidenerPath = rootProject.file("src/main/resources/${property("mod.id")}.accesswidener")
 //}
 
+loom {
+    runs {
+        create("gametest") {
+            inherit(loom.runs["server"])
+            name("Game Test")
+            vmArg("-Dfabric-api.gametest")
+            vmArg("-Dfabric-api.gametest.report-file=${layout.buildDirectory.file("junit.xml").get().asFile}")
+            ideConfigGenerated(false)
+            runDir("build/gametest")
+        }
+    }
+}
+
 jsonlang {
     languageDirectories = listOf("assets/${property("mod.id")}/lang")
     prettyPrint = true
@@ -171,6 +184,7 @@ dependencies {
     implementation("net.fabricmc:fabric-loader:${property("deps.fabric-loader")}")
 
     implementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fabric-api")}")
+    implementation("net.fabricmc.fabric-api:fabric-gametest-api-v1:${property("deps.fabric-gametest")}")
 
     implementation("com.terraformersmc:modmenu:${property("deps.modmenu")}")
 

@@ -35,6 +35,9 @@
     ],
     "fabric-datagen": [
       "cc.cassian.bigger_fish.datagen.BiggerFishDataGenerator"
+    ],
+    "fabric-gametest": [
+      "cc.cassian.bigger_fish.gametest.FishBarrelGameTest"
     ]
   },
   "mixins": [
