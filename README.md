@@ -26,10 +26,11 @@ Always a Bigger Fish is a client and server mod for Fabric 26.1. Its dependencie
     - Diamond Hooks increase your chance of catching treasure.
 - To make caught fish more unique, they'll be assigned a random size. Boasting about big fish is encouraged and part of the intended experience.
 - Fish Barrels, a storage block and item for your fish.
-  - Fish Barrels are crafted similar to vanilla barrels, but without a lid.
-  - In the world, fish can be inserted in a similar manner to composters (just right click!). An entire stack of fish is visible.
-  - In the inventory, fish can be inserted in a similar manner to bundles (just left click!). You can see the top fish in the barrel.
-  - Catching fish with a barrel in your offhand will deliver the fish directly into the barrel, keeping your inventory clean of nonstackable fish.
+  - Fish Barrels are crafted similar to vanilla barrels, with a fish-themed lid.
+  - Right-click with a Fish Barrel in your hand to open its 54-slot inventory, or shift-right-click to place it.
+  - Once placed, right-click a Fish Barrel to open it like a chest or barrel. Only fish can be stored in it.
+  - Fish Barrels keep their contents when broken, like Shulker Boxes, and can be emptied and refilled by hoppers.
+  - Catching fish with a barrel in your offhand (or inventory) will deliver the fish directly into the barrel, keeping your inventory clean of nonstackable fish.
 - Fish Traps, a way to automate the harvesting of fish.
   - Place them in water to automatically catch that biome's fish.
   - The larger the water, the more likely it is that a fish will be caught.
