@@ -2,6 +2,8 @@ package cc.cassian.bigger_fish;
 
 import cc.cassian.bigger_fish.entity.GrapplingHookEntity;
 import cc.cassian.bigger_fish.helpers.ModHelpers;
+import cc.cassian.bigger_fish.items.FishBarrelItem;
+import cc.cassian.bigger_fish.items.FishBarrelItemContainer;
 import cc.cassian.bigger_fish.registry.BiggerFishItems;
 import cc.cassian.bigger_fish.registry.BiggerFishTags;
 //? fabric {
@@ -12,21 +14,20 @@ import net.neoforged.neoforge.event.EventHooks;
 *///?}
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.*;
-import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 
 import java.util.List;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.Predicate;
 
 import static net.minecraft.world.level.block.Block.popResourceFromFace;
 
@@ -67,43 +68,53 @@ public class CommonEvents {
 	*///?}
 
 	public static void tryInsertingIntoFishBarrel(Inventory inventory, ItemEntity itemEntity) {
-		Predicate<ItemStack> fishContainers = (stack) -> stack.is(BiggerFishTags.PICKS_UP_FISH);
 		ItemStack fish = itemEntity.getItem();
 		if (!fish.is(BiggerFishTags.FISH)) {
 			return;
 		}
+		Player player = inventory.player;
 		// A barrel held in the offhand takes priority, matching the mod's documentation.
-		ItemStack offhandContainer = inventory.player.getOffhandItem();
-		if (fishContainers.test(offhandContainer) && insertFish(offhandContainer, fish)) {
-			itemEntity.setItem(fish);
-			inventory.player.setItemInHand(InteractionHand.OFF_HAND, offhandContainer);
-			return;
+		ItemStack offhand = player.getOffhandItem();
+		if (offhand.is(BiggerFishTags.PICKS_UP_FISH)) {
+			int moved = insertIntoBarrel(player, offhand, fish);
+			if (moved > 0) {
+				fish.setCount(fish.getCount() - moved);
+				itemEntity.setItem(fish);
+				syncInventorySlot(player, inventory, Inventory.SLOT_OFFHAND);
+				return;
+			}
 		}
-		if (inventory.hasAnyMatching(fishContainers)) {
-			inventory.getNonEquipmentItems().stream().filter(fishContainers).findFirst().ifPresent(fishContainer -> {
-				int index = inventory.findSlotMatchingItem(fishContainer);
-				if (insertFish(fishContainer, fish)) {
-					itemEntity.setItem(fish);
-					inventory.setItem(index, fishContainer);
-				}
-			});
+		// Otherwise fall back to the first barrel in the main inventory/hotbar.
+		NonNullList<ItemStack> slots = inventory.getNonEquipmentItems();
+		for (int i = 0; i < slots.size(); i++) {
+			ItemStack container = slots.get(i);
+			if (!container.is(BiggerFishTags.PICKS_UP_FISH)) {
+				continue;
+			}
+			int moved = insertIntoBarrel(player, container, fish);
+			if (moved > 0) {
+				fish.setCount(fish.getCount() - moved);
+				itemEntity.setItem(fish);
+				syncInventorySlot(player, inventory, i);
+				return;
+			}
 		}
 	}
 
-	private static boolean insertFish(ItemStack fishContainer, ItemStack fish) {
-		if (!fishContainer.has(DataComponents.BUNDLE_CONTENTS)) {
-			return false;
+	private static int insertIntoBarrel(Player player, ItemStack barrel, ItemStack fish) {
+		if (player.containerMenu instanceof ChestMenu chestMenu
+				&& chestMenu.getContainer() instanceof FishBarrelItemContainer openContainer
+				&& openContainer.isFor(barrel)) {
+			return openContainer.insert(fish);
 		}
-		BundleContents bundleContents = fishContainer.get(DataComponents.BUNDLE_CONTENTS);
-		assert bundleContents != null;
-		BundleContents.Mutable mutable = bundleContents.asMutable();
-		int i = mutable.tryInsert(fish);
-		if (i <= 0) {
-			return false;
+		return FishBarrelItem.insertIntoStack(barrel, fish);
+	}
+
+	private static void syncInventorySlot(Player player, Inventory inventory, int slot) {
+		inventory.setChanged();
+		if (player instanceof ServerPlayer serverPlayer && serverPlayer.connection != null) {
+			serverPlayer.connection.send(inventory.createInventoryUpdatePacket(slot));
 		}
-		fish.setCount(fish.getCount() - i);
-		fishContainer.set(DataComponents.BUNDLE_CONTENTS, mutable.toImmutable());
-		return true;
 	}
 
 	public static void giveToPlayer(Player player, InteractionHand interactionHand, Level level, BlockPos pos, Direction direction, ItemStack stack) {

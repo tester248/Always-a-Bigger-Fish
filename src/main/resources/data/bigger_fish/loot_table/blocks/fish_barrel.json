@@ -13,8 +13,7 @@
                 "minecraft:custom_name",
                 "minecraft:container",
                 "minecraft:lock",
-                "minecraft:container_loot",
-                "minecraft:bundle_contents"
+                "minecraft:container_loot"
               ],
               "source": "block_entity"
             }

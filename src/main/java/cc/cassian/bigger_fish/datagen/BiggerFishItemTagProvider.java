@@ -43,7 +43,6 @@ public class BiggerFishItemTagProvider extends FabricTagsProvider.ItemTagsProvid
 				.add(FISH_BARREL);
 		tagBuilder(FISH_CONTAINERS)
 				.add(COPPER_ROD)
-				.add(FISH_BARREL)
 				.add(FISH_TRAP);
 		tagBuilder(BONES)
 				.add(FISH_BONES);
