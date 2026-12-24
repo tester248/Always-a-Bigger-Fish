@@ -2,7 +2,7 @@
     "parent": "block/block",
     "textures": {
         "particle": "bigger_fish:block/fish_trap_side",
-        "top": "bigger_fish:block/fish_barrel_top",
+        "top": "bigger_fish:block/fish_trap_top",
         "bottom": "block/barrel_bottom",
         "side": "bigger_fish:block/fish_trap_side",
         "inside": "block/barrel_bottom"
