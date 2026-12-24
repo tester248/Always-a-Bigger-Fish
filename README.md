@@ -7,7 +7,7 @@ This mod reworks fishing mechanics, adding new biome-specific fish to catch, a n
 
 ## Installation
 
-Always a Bigger Fish is a client and server mod for Fabric 26.1. Its dependencies are listed below.
+Always a Bigger Fish is a client and server mod for Fabric 26.1. Clients and servers must run the same version of the mod. Its dependencies are listed below.
 
 #### Dependencies
 - [Fabric API](https://modrinth.com/mod/fabric-api) is required on Fabric.

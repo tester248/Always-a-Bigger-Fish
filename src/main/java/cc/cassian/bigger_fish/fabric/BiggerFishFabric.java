@@ -2,6 +2,7 @@ package cc.cassian.bigger_fish.fabric;
 
 //? if fabric {
 import cc.cassian.bigger_fish.CommonEvents;
+import cc.cassian.bigger_fish.fabric.network.VersionHandshake;
 import cc.cassian.bigger_fish.helpers.ModHelpers;
 import cc.cassian.bigger_fish.registry.*;
 import com.mojang.serialization.Codec;
@@ -35,6 +36,8 @@ public final class BiggerFishFabric implements ModInitializer {
 
         // Run our common setup.
         BiggerFishMod.init();
+        VersionHandshake.init();
+        VersionHandshake.registerServerHandlers();
         BiggerFishComponentTypes.touch();
         BiggerFishBlocks.touch();
         BiggerFishBlockEntityTypes.touch();
