@@ -28,8 +28,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.entity.EntityType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -69,17 +69,28 @@ public class FishBarrelGameTest {
 			throw new AssertionError("Failed to insert fish into barrel");
 		}
 
-		List<ItemStack> drops = Block.getDrops(helper.getBlockState(pos), helper.getLevel(), pos, barrel);
-		if (drops.size() != 1) {
-			throw new AssertionError("Expected exactly one drop, got " + drops.size() + ": " + drops);
+		// Simulate the real server break path (dropResources + block entity removal).
+		BlockPos abs = helper.absolutePos(pos);
+		helper.getLevel().destroyBlock(abs, true, null, 1);
+
+		java.util.List<ItemEntity> dropped = new ArrayList<>();
+		helper.getLevel().getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(ItemEntity.class),
+				e -> e.blockPosition().equals(abs)).forEach(dropped::add);
+
+		if (dropped.size() != 1) {
+			StringBuilder sb = new StringBuilder("Expected a single dropped barrel, found " + dropped.size() + " item entities:\n");
+			for (ItemEntity en : dropped) {
+				sb.append("  - ").append(en.getItem()).append(" at ").append(en.blockPosition()).append("\n");
+			}
+			throw new AssertionError(sb.toString());
 		}
-		ItemStack dropped = drops.getFirst();
-		if (!dropped.is(BiggerFishBlocks.FISH_BARREL.asItem())) {
-			throw new AssertionError("Dropped item was not a fish barrel: " + dropped);
+		ItemStack droppedItem = dropped.get(0).getItem();
+		if (!droppedItem.is(BiggerFishBlocks.FISH_BARREL.asItem())) {
+			throw new AssertionError("Dropped item was not a fish barrel: " + droppedItem);
 		}
-		int count = totalFish(dropped);
+		int count = totalFish(droppedItem);
 		if (count != 4) {
-			throw new AssertionError("Barrel should retain 4 fish after breaking, found " + count);
+			throw new AssertionError("Barrel should retain 4 fish after breaking, found " + count + " in " + droppedItem);
 		}
 		helper.succeed();
 	}
@@ -130,6 +141,12 @@ public class FishBarrelGameTest {
 		if (barrel.canPlaceItem(0, new ItemStack(Items.STONE))) {
 			throw new AssertionError("Barrel should reject non-fish items");
 		}
+		if (barrel.canPlaceItem(0, new ItemStack(Items.STICK))) {
+			throw new AssertionError("Barrel should reject fishing junk (stick)");
+		}
+		if (barrel.canPlaceItem(0, new ItemStack(Items.BOW))) {
+			throw new AssertionError("Barrel should reject fishing treasure (bow)");
+		}
 		if (menu.slots.get(0).mayPlace(new ItemStack(Items.STONE))) {
 			throw new AssertionError("Menu slot should reject non-fish items");
 		}
@@ -158,6 +175,9 @@ public class FishBarrelGameTest {
 		}
 		if (container.canPlaceItem(0, new ItemStack(Items.STONE))) {
 			throw new AssertionError("Item barrel container should reject non-fish");
+		}
+		if (container.canPlaceItem(0, new ItemStack(Items.STICK))) {
+			throw new AssertionError("Item barrel container should reject fishing junk (stick)");
 		}
 		if (!container.stillValid(player)) {
 			throw new AssertionError("Item barrel container should be valid while held");

@@ -168,6 +168,12 @@ public class FishBarrelBlockEntity extends BaseContainerBlockEntity {
 	}
 
 	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		// Contents are carried on the dropped barrel item (shulker-style), so do
+		// not let the default BlockEntity behaviour spill them on removal.
+	}
+
+	@Override
 	public void setItem(int slot, ItemStack stack) {
 		// Guard against anything that bypasses the menu slot's mayPlace check.
 		if (!stack.isEmpty() && !canPlaceItem(slot, stack)) {
