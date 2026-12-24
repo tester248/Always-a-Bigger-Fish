@@ -7,4 +7,5 @@
 
 ### Fixed
 - Fish Barrels only accept fish and no longer spill their contents when broken.
+- Fish Barrels are now mineable faster with axes, like vanilla barrels.
 - Outdated recipe format on 26.3.

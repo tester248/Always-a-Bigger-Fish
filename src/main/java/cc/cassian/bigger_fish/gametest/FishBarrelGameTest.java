@@ -96,6 +96,16 @@ public class FishBarrelGameTest {
 	}
 
 	@GameTest
+	public void barrelIsMineableWithAxe(GameTestHelper helper) {
+		BlockPos pos = new BlockPos(0, 1, 0);
+		helper.setBlock(pos, BiggerFishBlocks.FISH_BARREL);
+		if (!helper.getBlockState(pos).is(net.minecraft.tags.BlockTags.MINEABLE_WITH_AXE)) {
+			throw new AssertionError("Fish barrel should be in #minecraft:mineable/axe");
+		}
+		helper.succeed();
+	}
+
+	@GameTest
 	public void placedBarrelRestoresFish(GameTestHelper helper) {
 		ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
 		ItemStack barrelItem = new ItemStack(BiggerFishBlocks.FISH_BARREL);
