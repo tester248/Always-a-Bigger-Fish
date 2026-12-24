@@ -3,6 +3,7 @@ package cc.cassian.bigger_fish.gametest;
 import cc.cassian.bigger_fish.CommonEvents;
 import cc.cassian.bigger_fish.blocks.entity.FishBarrelBlockEntity;
 import cc.cassian.bigger_fish.components.FishSize;
+import cc.cassian.bigger_fish.inventory.FishBarrelMenu;
 import cc.cassian.bigger_fish.items.FishBarrelItem;
 import cc.cassian.bigger_fish.items.FishBarrelItemContainer;
 import cc.cassian.bigger_fish.registry.BiggerFishBlocks;
@@ -129,6 +130,16 @@ public class FishBarrelGameTest {
 		if (barrel.canPlaceItem(0, new ItemStack(Items.STONE))) {
 			throw new AssertionError("Barrel should reject non-fish items");
 		}
+		if (menu.slots.get(0).mayPlace(new ItemStack(Items.STONE))) {
+			throw new AssertionError("Menu slot should reject non-fish items");
+		}
+		if (!menu.slots.get(0).mayPlace(fish(1))) {
+			throw new AssertionError("Menu slot should accept fish");
+		}
+		barrel.setItem(1, new ItemStack(Items.STONE));
+		if (!barrel.getItem(1).isEmpty()) {
+			throw new AssertionError("setItem should reject non-fish items, found " + barrel.getItem(1));
+		}
 		helper.succeed();
 	}
 
@@ -154,6 +165,13 @@ public class FishBarrelGameTest {
 		container.setItem(1, fish(3));
 		if (totalFish(barrelItem) != 5) {
 			throw new AssertionError("Item barrel should contain 5 fish after editing, found " + totalFish(barrelItem));
+		}
+		FishBarrelMenu itemMenu = new FishBarrelMenu(0, player.getInventory(), container);
+		if (itemMenu.slots.get(0).mayPlace(new ItemStack(Items.STONE))) {
+			throw new AssertionError("Item barrel menu slot should reject non-fish items");
+		}
+		if (!itemMenu.slots.get(0).mayPlace(fish(1))) {
+			throw new AssertionError("Item barrel menu slot should accept fish");
 		}
 		helper.succeed();
 	}

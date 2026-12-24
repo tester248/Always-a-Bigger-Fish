@@ -1,6 +1,7 @@
 package cc.cassian.bigger_fish.items;
 
 import cc.cassian.bigger_fish.blocks.entity.FishBarrelBlockEntity;
+import cc.cassian.bigger_fish.inventory.FishBarrelMenu;
 import cc.cassian.bigger_fish.registry.BiggerFishBlocks;
 import cc.cassian.bigger_fish.registry.BiggerFishTags;
 import net.minecraft.core.NonNullList;
@@ -13,8 +14,6 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.BundleContents;
@@ -69,7 +68,7 @@ public class FishBarrelItem extends BlockItem {
 		giveOrDrop(player, overflow);
 		FishBarrelItemContainer container = new FishBarrelItemContainer(player, hand, barrel);
 		player.openMenu(new SimpleMenuProvider(
-				(id, inventory, p) -> new ChestMenu(MenuType.GENERIC_9x6, id, inventory, container, 6),
+				(id, inventory, p) -> new FishBarrelMenu(id, inventory, container),
 				barrel.getHoverName()));
 	}
 

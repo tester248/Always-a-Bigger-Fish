@@ -69,6 +69,9 @@ public class FishBarrelItemContainer implements Container {
 
 	@Override
 	public void setItem(int slot, ItemStack stack) {
+		if (!stack.isEmpty() && !canPlaceItem(slot, stack)) {
+			return;
+		}
 		this.items.set(slot, stack);
 		if (stack.getCount() > getMaxStackSize()) {
 			stack.setCount(getMaxStackSize());

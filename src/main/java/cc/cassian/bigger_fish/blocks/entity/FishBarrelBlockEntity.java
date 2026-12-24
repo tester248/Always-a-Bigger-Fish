@@ -1,6 +1,7 @@
 package cc.cassian.bigger_fish.blocks.entity;
 
 import cc.cassian.bigger_fish.blocks.FishBarrelBlock;
+import cc.cassian.bigger_fish.inventory.FishBarrelMenu;
 import cc.cassian.bigger_fish.items.FishBarrelItem;
 import cc.cassian.bigger_fish.registry.BiggerFishBlockEntityTypes;
 import cc.cassian.bigger_fish.registry.BiggerFishTags;
@@ -167,13 +168,22 @@ public class FishBarrelBlockEntity extends BaseContainerBlockEntity {
 	}
 
 	@Override
+	public void setItem(int slot, ItemStack stack) {
+		// Guard against anything that bypasses the menu slot's mayPlace check.
+		if (!stack.isEmpty() && !canPlaceItem(slot, stack)) {
+			return;
+		}
+		super.setItem(slot, stack);
+	}
+
+	@Override
 	public boolean canPlaceItem(int slot, ItemStack stack) {
 		return stack.is(BiggerFishTags.ALLOWED_IN_FISH_BARREL);
 	}
 
 	@Override
 	protected AbstractContainerMenu createMenu(int containerId, Inventory inventory) {
-		return ChestMenu.sixRows(containerId, inventory, this);
+		return new FishBarrelMenu(containerId, inventory, this);
 	}
 
 	@Override
