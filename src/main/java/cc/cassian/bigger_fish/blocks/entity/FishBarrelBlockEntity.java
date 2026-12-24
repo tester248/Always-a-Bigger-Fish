@@ -1,6 +1,7 @@
 package cc.cassian.bigger_fish.blocks.entity;
 
 import cc.cassian.bigger_fish.blocks.FishBarrelBlock;
+import cc.cassian.bigger_fish.items.FishBarrelItem;
 import cc.cassian.bigger_fish.registry.BiggerFishBlockEntityTypes;
 import cc.cassian.bigger_fish.registry.BiggerFishTags;
 import net.minecraft.core.BlockPos;
@@ -12,17 +13,18 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
+import net.minecraft.world.Containers;
 import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
@@ -31,6 +33,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class FishBarrelBlockEntity extends BaseContainerBlockEntity {
@@ -38,6 +41,7 @@ public class FishBarrelBlockEntity extends BaseContainerBlockEntity {
 	public static final int SIZE = 54;
 
 	private NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
+	private final List<ItemStack> overflowItems = new ArrayList<>();
 	private final ContainerOpenersCounter openersCounter = new ContainerOpenersCounter() {
 		@Override
 		protected void onOpen(Level level, BlockPos pos, BlockState state) {
@@ -83,11 +87,21 @@ public class FishBarrelBlockEntity extends BaseContainerBlockEntity {
 	protected void loadAdditional(ValueInput tag) {
 		super.loadAdditional(tag);
 		this.items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
+		this.overflowItems.clear();
+		// Old versions stored one item per entry; merge identical stacks and
+		// spill any excess rather than silently losing fish.
 		tag.read("inventory", ItemStack.CODEC.listOf()).ifPresent(list -> {
-			for (int i = 0; i < Math.min(list.size(), SIZE); i++) {
-				this.items.set(i, list.get(i));
+			for (ItemStack stack : list) {
+				if (stack.isEmpty()) {
+					continue;
+				}
+				int moved = FishBarrelItem.insertIntoItems(this.items, stack);
+				if (moved < stack.getCount()) {
+					this.overflowItems.add(stack.copyWithCount(stack.getCount() - moved));
+				}
 			}
 		});
+		spillOverflow();
 	}
 
 	@Override
@@ -103,12 +117,32 @@ public class FishBarrelBlockEntity extends BaseContainerBlockEntity {
 		if (components.get(DataComponents.CONTAINER) == null) {
 			BundleContents bundleContents = components.get(DataComponents.BUNDLE_CONTENTS);
 			if (bundleContents != null) {
-				int slot = 0;
-				for (ItemStackTemplate template : bundleContents.items()) {
-					if (slot >= SIZE) break;
-					this.items.set(slot++, template.create());
-				}
+				bundleContents.itemCopies().forEach(stack -> {
+					if (stack.isEmpty()) {
+						return;
+					}
+					int moved = FishBarrelItem.insertIntoItems(this.items, stack);
+					if (moved < stack.getCount()) {
+						this.overflowItems.add(stack.copyWithCount(stack.getCount() - moved));
+					}
+				});
+				spillOverflow();
 			}
+		}
+	}
+
+	@Override
+	public void setLevel(Level level) {
+		super.setLevel(level);
+		spillOverflow();
+	}
+
+	private void spillOverflow() {
+		if (this.level instanceof ServerLevel serverLevel && !this.overflowItems.isEmpty()) {
+			for (ItemStack stack : this.overflowItems) {
+				Containers.dropItemStack(serverLevel, this.worldPosition.getX() + 0.5, this.worldPosition.getY() + 0.5, this.worldPosition.getZ() + 0.5, stack);
+			}
+			this.overflowItems.clear();
 		}
 	}
 

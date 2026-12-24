@@ -102,12 +102,13 @@ public class CommonEvents {
 	}
 
 	private static int insertIntoBarrel(Player player, ItemStack barrel, ItemStack fish) {
+		FishBarrelItem.giveOrDrop(player, FishBarrelItem.migrateLegacyContents(barrel));
 		if (player.containerMenu instanceof ChestMenu chestMenu
 				&& chestMenu.getContainer() instanceof FishBarrelItemContainer openContainer
 				&& openContainer.isFor(barrel)) {
 			return openContainer.insert(fish);
 		}
-		return FishBarrelItem.insertIntoStack(barrel, fish);
+		return FishBarrelItem.insertIntoStack(barrel, fish, player);
 	}
 
 	private static void syncInventorySlot(Player player, Inventory inventory, int slot) {

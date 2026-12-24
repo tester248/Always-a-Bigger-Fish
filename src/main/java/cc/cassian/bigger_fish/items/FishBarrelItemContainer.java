@@ -13,6 +13,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 
+import java.util.List;
+
 /**
  * A {@link Container} view over the {@code minecraft:container} component of a
  * fish barrel item stack. Used to open the barrel GUI directly from the item
@@ -28,6 +30,8 @@ public class FishBarrelItemContainer implements Container {
 		this.player = player;
 		this.hand = hand;
 		this.barrel = barrel;
+		List<ItemStack> overflow = FishBarrelItem.migrateLegacyContents(barrel);
+		FishBarrelItem.giveOrDrop(player, overflow);
 		barrel.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(this.items);
 	}
 
