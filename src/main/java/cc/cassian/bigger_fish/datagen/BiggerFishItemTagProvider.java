@@ -63,9 +63,7 @@ public class BiggerFishItemTagProvider extends FabricTagsProvider.ItemTagsProvid
 				.addOptionalTag(HOOKS);
 		tagBuilder(ALLOWED_IN_FISH_BARREL)
 				.addOptionalTag(RAW_FISH_FOODS)
-				.addOptionalTag(BiggerFishTags.FISH)
-				.addOptionalTag(TREASURE)
-				.addOptionalTag(JUNK);
+				.addOptionalTag(BiggerFishTags.FISH);
 		tagBuilder(ATTRACTS_TREASURE)
 				.add(DIAMOND_HOOK);
 		tagBuilder(BAIT)

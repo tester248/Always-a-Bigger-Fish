@@ -7,14 +7,6 @@
     {
       "id": "#bigger_fish:fish",
       "required": false
-    },
-    {
-      "id": "#bigger_fish:treasure",
-      "required": false
-    },
-    {
-      "id": "#bigger_fish:junk",
-      "required": false
     }
   ]
 }
